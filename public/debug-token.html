@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Token</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #252526;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        h1 {
+            color: #4ec9b0;
+        }
+        .info {
+            background: #1e1e1e;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #4ec9b0;
+        }
+        .error {
+            border-left-color: #f48771;
+        }
+        .success {
+            border-left-color: #89d185;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .label {
+            color: #569cd6;
+            font-weight: bold;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug JWT Token</h1>
+        
+        <div id="result"></div>
+        
+        <button onclick="checkToken()">Kiểm tra Token</button>
+        <button onclick="clearAndReload()">Xóa Token & Reload</button>
+        <button onclick="location.href='/login.html'">Đi đến Login</button>
+    </div>
+
+    <script>
+        function checkToken() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '';
+
+            // Check localStorage
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+
+            if (!token) {
+                resultDiv.innerHTML = '<div class="info error"><strong>❌ Không tìm thấy token trong localStorage</strong><br>Vui lòng đăng nhập lại.</div>';
+                return;
+            }
+
+            // Decode token
+            try {
+                const parts = token.split('.');
+                if (parts.length !== 3) {
+                    throw new Error('Token không đúng định dạng JWT');
+                }
+
+                const payload = JSON.parse(atob(parts[1]));
+                const header = JSON.parse(atob(parts[0]));
+
+                // Display results
+                let html = '<div class="info success"><strong>✅ Token tồn tại</strong></div>';
+                
+                html += '<div class="info"><span class="label">Header:</span><pre>' + JSON.stringify(header, null, 2) + '</pre></div>';
+                
+                html += '<div class="info"><span class="label">Payload:</span><pre>' + JSON.stringify(payload, null, 2) + '</pre></div>';
+
+                // Check role
+                if (payload.role) {
+                    html += '<div class="info success"><span class="label">✅ Role:</span> <strong>' + payload.role + '</strong></div>';
+                } else {
+                    html += '<div class="info error"><span class="label">❌ Role:</span> <strong>KHÔNG CÓ</strong><br>Đây là nguyên nhân! Token cũ không có role.</div>';
+                }
+
+                // Check expiry
+                if (payload.exp) {
+                    const expiryDate = new Date(payload.exp * 1000);
+                    const now = new Date();
+                    const isExpired = expiryDate < now;
+                    
+                    html += '<div class="info ' + (isExpired ? 'error' : 'success') + '">';
+                    html += '<span class="label">Hết hạn:</span> ' + expiryDate.toLocaleString('vi-VN');
+                    html += '<br><strong>' + (isExpired ? '❌ Token đã hết hạn' : '✅ Token còn hiệu lực') + '</strong>';
+                    html += '</div>';
+                }
+
+                // User info from localStorage
+                if (user) {
+                    const userObj = JSON.parse(user);
+                    html += '<div class="info"><span class="label">User info (localStorage):</span><pre>' + JSON.stringify(userObj, null, 2) + '</pre></div>';
+                }
+
+                // Test API call
+                html += '<div class="info"><span class="label">Test API /api/books...</span></div>';
+                
+                fetch('/api/books', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    let apiHtml = '<div class="info ' + (data.success ? 'success' : 'error') + '">';
+                    apiHtml += '<span class="label">API Response:</span><br>';
+                    apiHtml += 'Success: ' + data.success + '<br>';
+                    apiHtml += '<strong>userRole: ' + (data.userRole || 'KHÔNG CÓ') + '</strong><br>';
+                    apiHtml += 'Books count: ' + (data.books ? data.books.length : 0);
+                    apiHtml += '</div>';
+                    
+                    document.getElementById('result').innerHTML += apiHtml;
+
+                    if (!data.userRole || data.userRole === 'user') {
+                        document.getElementById('result').innerHTML += '<div class="info error"><strong>🔥 VẤN ĐỀ:</strong> API không trả về role hoặc trả về "user"<br><strong>GIẢI PHÁP:</strong> Xóa token và đăng nhập lại</div>';
+                    } else if (data.userRole === 'admin') {
+                        document.getElementById('result').innerHTML += '<div class="info success"><strong>✅ HOÀN HẢO:</strong> API trả về role = admin<br>Nút Xóa sách sẽ xuất hiện trên dashboard!</div>';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('result').innerHTML += '<div class="info error"><span class="label">❌ API Error:</span> ' + err.message + '</div>';
+                });
+
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                resultDiv.innerHTML = '<div class="info error"><strong>❌ Lỗi decode token:</strong><br>' + error.message + '</div>';
+            }
+        }
+
+        function clearAndReload() {
+            if (confirm('Xóa token và reload trang?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                alert('✅ Đã xóa token! Bấm OK để reload.');
+                location.reload();
+            }
+        }
+
+        // Auto check on load
+        window.onload = () => {
+            checkToken();
+        };
+    </script>
+</body>
+</html>

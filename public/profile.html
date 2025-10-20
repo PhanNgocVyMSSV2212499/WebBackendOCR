@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý Tài khoản - WebOCR</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .header {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header h1 {
+        color: #333;
+        font-size: 24px;
+      }
+
+      .btn-back {
+        background: #667eea;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+      }
+
+      .btn-back:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+      }
+
+      .profile-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+
+      .profile-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 48px;
+        color: white;
+      }
+
+      .profile-name {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .profile-role {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .role-admin {
+        background: linear-gradient(135deg, #ff5722 0%, #ff9800 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(255, 87, 34, 0.3);
+      }
+
+      .role-user {
+        background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+      }
+
+      .form-section {
+        margin-bottom: 30px;
+      }
+
+      .form-section h2 {
+        color: #333;
+        font-size: 18px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        color: #555;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e1e1e1;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s;
+      }
+
+      .form-group input:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .form-group input:disabled {
+        background: #f0f7ff;
+        border-color: #b3d9ff;
+        cursor: not-allowed;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .info-text {
+        font-size: 12px;
+        color: #999;
+        margin-top: 5px;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #f5f5f5;
+        color: #666;
+      }
+
+      .btn-secondary:hover {
+        background: #e0e0e0;
+      }
+
+      .message {
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        display: none;
+      }
+
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+        display: block;
+      }
+
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+        display: block;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .stat-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 32px;
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: #666;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>👤 Quản lý Tài khoản</h1>
+        <a href="/dashboard.html" class="btn-back">← Quay lại Dashboard</a>
+      </div>
+
+      <div id="messageArea"></div>
+
+      <div class="profile-card">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">👤</div>
+          <div class="profile-name" id="profileName">Đang tải...</div>
+          <div style="color: #666; font-size: 14px; margin: 5px 0;">
+            📧 <span id="profileEmail">-</span>
+          </div>
+          <span class="profile-role" id="profileRole">-</span>
+        </div>
+
+        <!-- Thông tin cơ bản -->
+        <div class="form-section">
+          <h2>📝 Thông tin cơ bản</h2>
+          <form id="profileForm">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" id="email" disabled />
+              <p class="info-text">Email không thể thay đổi</p>
+            </div>
+
+            <div class="form-group">
+              <label>Họ và tên *</label>
+              <input
+                type="text"
+                id="name"
+                placeholder="Nhập họ và tên"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Số điện thoại</label>
+              <input type="tel" id="phone" placeholder="Nhập số điện thoại" />
+            </div>
+
+            <div class="form-group">
+              <label>Địa chỉ</label>
+              <textarea
+                id="address"
+                rows="3"
+                placeholder="Nhập địa chỉ"
+              ></textarea>
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn btn-primary">
+                💾 Lưu thay đổi
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                🔄 Hoàn tác
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Đổi mật khẩu -->
+      <div class="profile-card">
+        <div class="form-section">
+          <h2>🔒 Đổi mật khẩu</h2>
+          <form id="passwordForm">
+            <div class="form-group">
+              <label>Mật khẩu hiện tại *</label>
+              <input
+                type="password"
+                id="currentPassword"
+                placeholder="Nhập mật khẩu hiện tại"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Mật khẩu mới *</label>
+              <input
+                type="password"
+                id="newPassword"
+                placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
+                minlength="6"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Xác nhận mật khẩu mới *</label>
+              <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Nhập lại mật khẩu mới"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              🔑 Đổi mật khẩu
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Thống kê -->
+      <div class="profile-card">
+        <div class="form-section">
+          <h2>📊 Thống kê hoạt động</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-number" id="totalBooks">0</div>
+              <div class="stat-label">Sách đã thêm</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="approvedBooks">0</div>
+              <div class="stat-label">Sách đã duyệt</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="pendingBooks">0</div>
+              <div class="stat-label">Sách chờ duyệt</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/api";
+      let currentUser = null;
+
+      // Load user profile
+      async function loadProfile() {
+        try {
+          const token = localStorage.getItem("token");
+          if (!token) {
+            window.location.href = "/login.html";
+            return;
+          }
+
+          const response = await fetch(`${API_BASE}/auth/me`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to load profile");
+          }
+
+          const data = await response.json();
+          currentUser = data.user;
+
+          // Display profile
+          document.getElementById("profileName").textContent = currentUser.name;
+          document.getElementById("profileEmail").textContent = currentUser.email;
+          document.getElementById("profileAvatar").textContent =
+            currentUser.name.charAt(0).toUpperCase();
+
+          const roleEl = document.getElementById("profileRole");
+          roleEl.textContent = getRoleText(currentUser.role);
+          roleEl.className = `profile-role role-${currentUser.role}`;
+
+          // Fill form
+          document.getElementById("email").value = currentUser.email;
+          document.getElementById("name").value = currentUser.name;
+          document.getElementById("phone").value = currentUser.phone || "";
+          document.getElementById("address").value = currentUser.address || "";
+
+          // Load stats
+          await loadStats();
+        } catch (error) {
+          console.error("Load profile error:", error);
+          showMessage("❌ Không thể tải thông tin tài khoản", "error");
+        }
+      }
+
+      // Load statistics
+      async function loadStats() {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`${API_BASE}/profile/stats`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            document.getElementById("totalBooks").textContent = data.total || 0;
+            document.getElementById("approvedBooks").textContent =
+              data.approved || 0;
+            document.getElementById("pendingBooks").textContent =
+              data.pending || 0;
+          }
+        } catch (error) {
+          console.error("Load stats error:", error);
+        }
+      }
+
+      // Update profile
+      document
+        .getElementById("profileForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const name = document.getElementById("name").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const address = document.getElementById("address").value.trim();
+
+          if (!name) {
+            showMessage("❌ Vui lòng nhập họ và tên", "error");
+            return;
+          }
+
+          try {
+            const token = localStorage.getItem("token");
+            const response = await fetch(`${API_BASE}/profile/update`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ name, phone, address }),
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              showMessage("✅ Cập nhật thông tin thành công!", "success");
+              currentUser.name = name;
+              currentUser.phone = phone;
+              currentUser.address = address;
+              
+              // Update localStorage
+              const user = JSON.parse(localStorage.getItem("user"));
+              user.name = name;
+              localStorage.setItem("user", JSON.stringify(user));
+              
+              // Update display
+              document.getElementById("profileName").textContent = name;
+              document.getElementById("profileAvatar").textContent =
+                name.charAt(0).toUpperCase();
+            } else {
+              showMessage(`❌ ${data.error || "Cập nhật thất bại"}`, "error");
+            }
+          } catch (error) {
+            console.error("Update profile error:", error);
+            showMessage("❌ Lỗi kết nối server", "error");
+          }
+        });
+
+      // Change password
+      document
+        .getElementById("passwordForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const currentPassword =
+            document.getElementById("currentPassword").value;
+          const newPassword = document.getElementById("newPassword").value;
+          const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+          if (newPassword !== confirmPassword) {
+            showMessage("❌ Mật khẩu xác nhận không khớp", "error");
+            return;
+          }
+
+          if (newPassword.length < 6) {
+            showMessage("❌ Mật khẩu mới phải có ít nhất 6 ký tự", "error");
+            return;
+          }
+
+          try {
+            const token = localStorage.getItem("token");
+            const response = await fetch(`${API_BASE}/profile/change-password`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ currentPassword, newPassword }),
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              showMessage("✅ Đổi mật khẩu thành công!", "success");
+              document.getElementById("passwordForm").reset();
+            } else {
+              showMessage(`❌ ${data.error || "Đổi mật khẩu thất bại"}`, "error");
+            }
+          } catch (error) {
+            console.error("Change password error:", error);
+            showMessage("❌ Lỗi kết nối server", "error");
+          }
+        });
+
+      // Reset form
+      function resetForm() {
+        document.getElementById("name").value = currentUser.name;
+        document.getElementById("phone").value = currentUser.phone || "";
+        document.getElementById("address").value = currentUser.address || "";
+        showMessage("🔄 Đã hoàn tác thay đổi", "success");
+      }
+
+      // Helper functions
+      function getRoleText(role) {
+        const roles = {
+          admin: "Quản trị viên",
+          user: "Người dùng",
+        };
+        return roles[role] || role;
+      }
+
+      function showMessage(message, type) {
+        const messageArea = document.getElementById("messageArea");
+        messageArea.innerHTML = `<div class="message ${type}">${message}</div>`;
+        setTimeout(() => {
+          messageArea.innerHTML = "";
+        }, 5000);
+      }
+
+      // Load on page load
+      window.onload = () => {
+        loadProfile();
+      };
+    </script>
+  </body>
+</html>

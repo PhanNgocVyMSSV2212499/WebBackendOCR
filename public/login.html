@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - WebOCR Book Management</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .login-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 420px;
+        padding: 40px;
+      }
+
+      .login-header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .login-header h1 {
+        color: #333;
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .login-header p {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e1e1e1;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #f5f5f5;
+        color: #666;
+        margin-top: 10px;
+      }
+
+      .btn-secondary:hover {
+        background: #e8e8e8;
+      }
+
+      .alert {
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+      }
+
+      .alert-error {
+        background: #fee;
+        color: #c33;
+        border: 1px solid #fcc;
+      }
+
+      .alert-success {
+        background: #efe;
+        color: #3c3;
+        border: 1px solid #cfc;
+      }
+
+      .toggle-form {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+        font-size: 14px;
+      }
+
+      .toggle-form a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .toggle-form a:hover {
+        text-decoration: underline;
+      }
+
+      .role-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+
+      .role-user {
+        background: #e3f2fd;
+        color: #1976d2;
+      }
+
+      .role-admin {
+        background: #fce4ec;
+        color: #c2185b;
+      }
+
+      #loading {
+        display: none;
+        text-align: center;
+        margin-top: 15px;
+      }
+
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <div class="login-header">
+        <h1>📚 WebOCR</h1>
+        <p>Book Management System</p>
+      </div>
+
+      <div id="alert" style="display: none"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary">🔐 Đăng nhập</button>
+      </form>
+
+      <!-- Register Form (hidden by default) -->
+      <form id="registerForm" style="display: none">
+        <div class="form-group">
+          <label for="regName">Họ tên</label>
+          <input type="text" id="regName" required autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Password (tối thiểu 6 ký tự)</label>
+          <input
+            type="password"
+            id="regPassword"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary">📝 Đăng ký</button>
+      </form>
+
+      <div class="toggle-form">
+        <span id="toggleText">Chưa có tài khoản?</span>
+        <a href="#" id="toggleLink">Đăng ký ngay</a>
+      </div>
+
+      <div id="loading">
+        <div class="spinner"></div>
+        <p>Đang xử lý...</p>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/api";
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const toggleLink = document.getElementById("toggleLink");
+      const toggleText = document.getElementById("toggleText");
+      const alertDiv = document.getElementById("alert");
+      const loading = document.getElementById("loading");
+
+      let isLoginMode = true;
+
+      // Toggle between login and register
+      toggleLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        isLoginMode = !isLoginMode;
+
+        if (isLoginMode) {
+          loginForm.style.display = "block";
+          registerForm.style.display = "none";
+          toggleText.textContent = "Chưa có tài khoản?";
+          toggleLink.textContent = "Đăng ký ngay";
+        } else {
+          loginForm.style.display = "none";
+          registerForm.style.display = "block";
+          toggleText.textContent = "Đã có tài khoản?";
+          toggleLink.textContent = "Đăng nhập";
+        }
+
+        hideAlert();
+      });
+
+      // Login
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const username = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        showLoading();
+        hideAlert();
+
+        try {
+          const response = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            // Save token and user info
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify(data.user));
+
+            showAlert(
+              `✅ Đăng nhập thành công! Chào ${data.user.name} (${data.user.role})`,
+              "success"
+            );
+
+            // Redirect to dashboard
+            setTimeout(() => {
+              window.location.href = "/dashboard.html";
+            }, 1000);
+          } else {
+            showAlert(`❌ ${data.error}`, "error");
+          }
+        } catch (error) {
+          showAlert(`❌ Lỗi kết nối: ${error.message}`, "error");
+        } finally {
+          hideLoading();
+        }
+      });
+
+      // Register
+      registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById("regName").value;
+        const email = document.getElementById("regEmail").value;
+        const password = document.getElementById("regPassword").value;
+
+        if (password.length < 6) {
+          showAlert("❌ Password phải có ít nhất 6 ký tự", "error");
+          return;
+        }
+
+        showLoading();
+        hideAlert();
+
+        try {
+          const response = await fetch(`${API_BASE}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password }),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            showAlert(`✅ ${data.message}`, "success");
+
+            // Switch to login form after 2 seconds
+            setTimeout(() => {
+              toggleForm();
+              document.getElementById("loginEmail").value = email;
+            }, 2000);
+
+            // Redirect to dashboard
+            setTimeout(() => {
+              window.location.href = "/dashboard.html";
+            }, 1000);
+          } else {
+            showAlert(`❌ ${data.error}`, "error");
+          }
+        } catch (error) {
+          showAlert(`❌ Lỗi kết nối: ${error.message}`, "error");
+        } finally {
+          hideLoading();
+        }
+      });
+
+      function showAlert(message, type) {
+        alertDiv.textContent = message;
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.style.display = "block";
+      }
+
+      function hideAlert() {
+        alertDiv.style.display = "none";
+      }
+
+      function showLoading() {
+        loading.style.display = "block";
+      }
+
+      function hideLoading() {
+        loading.style.display = "none";
+      }
+
+      // Check if already logged in
+      if (localStorage.getItem("token")) {
+        window.location.href = "/dashboard.html";
+      }
+    </script>
+  </body>
+</html>
